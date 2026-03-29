@@ -1,32 +1,27 @@
+import re
 import requests
 
 def get_text(url):
     response = requests.get(url)
     return response.text
 
-def count_word_frequencies(url, word):
-    text = get_text(url)
-    words = text.split()
-    count = 0
-    for w in words:
-        if w == word:
-            count += 1
-    return count
+def count_word_frequencies(text, words_to_count):
+    counts = {}
+    for m in re.finditer(r'\S+', text):
+        w = m.group()
+        if w in words_to_count:
+            counts[w] = counts.get(w, 0) + 1
+    return {word: counts.get(word, 0) for word in words_to_count}
 
 def main():
     words_file = "words.txt"
     url = "https://eng.mipt.ru/why-mipt/"
 
-    words_to_count = []
     with open(words_file, 'r') as file:
-        for line in file:
-            word = line.strip()
-            if word:
-                words_to_count.append(word)
+        words_to_count = {w for line in file if (w := line.strip())}
 
-    frequencies = {}
-    for word in words_to_count:
-        frequencies[word] = count_word_frequencies(url, word)
+    text = get_text(url)
+    frequencies = count_word_frequencies(text, words_to_count)
 
     print(frequencies)
 
